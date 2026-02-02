@@ -1,182 +1,173 @@
 # AI Core Doc Intelligence
 
-AI Core Doc Intelligence turns documentation into structured, validated, and agent-ready knowledge using embeddings and reasoning, enabling reliable assistants and automation across AI Core.
+AI Core Doc Intelligence turns documentation into structured, validated, and agent-ready knowledge using embeddings and reasoning, enabling reliable assistants, agents, and automation across AI Core.
 
-AI Core Doc Intelligence is a documentation intelligence and quality platform built on top of AI Core and Docusaurus.
+It acts as the intelligence and knowledge layer that powers assistants, SOP execution, and future agentic automation. It does not build another chatbot. It makes those systems reliable.
 
-It transforms documentation from static text into structured, searchable, and verifiable knowledge. Instead of manually reviewing pages for correctness and clarity, teams can continuously analyze, validate, and improve documentation automatically.
+## Executive Summary
 
-The system uses semantic embeddings, reasoning, and optional execution checks to detect gaps, inconsistencies, unclear instructions, and outdated content. The result is reliable documentation that humans and AI systems can both trust.
+Documentation typically becomes outdated and inconsistent over time. Engineers waste time searching for answers, onboarding slows, support tickets increase, and automation fails due to unreliable knowledge.
 
-This project does not build another chatbot or assistant. It provides the intelligence layer that powers assistants, agents, and SOP executors with accurate and structured knowledge.
+AI Core Doc Intelligence continuously analyzes documentation using embeddings and reasoning, detects problems automatically, and produces structured knowledge that both humans and AI systems can trust.
 
-## Problem
+Docs to Intelligence to Insights to Agents.
 
-Documentation naturally degrades over time.
+## High Level Architecture
 
-Common issues include outdated steps, broken links, duplicated or conflicting explanations, missing prerequisites, undocumented features, and unclear instructions. These problems increase onboarding time, slow down engineers, and generate avoidable support tickets.
+Docs
+ -> Ingestion
+ -> Chunking
+ -> Embeddings
+ -> Vector Index
+ -> Analysis
+ -> Diagnostics
+ -> APIs and Dashboard
+ -> Assistants and Agents
 
-Manual review does not scale as products and teams grow.
+## End to End Workflow
 
-Documentation needs to be continuously validated and improved using automation.
+Stage 1 Ingestion
+Load markdown files, clean text, attach metadata.
 
-## Solution
+Stage 2 Chunking
+Split text into small overlapping segments. This is pure string processing. No LLM or AI is used.
 
-AI Core Doc Intelligence continuously audits documentation using semantic understanding and reasoning.
+Stage 3 Embeddings
+Send chunks to AI Core embeddings API to create semantic vectors.
 
-The platform ingests documentation, generates embeddings, analyzes content for logical and structural issues, and produces clear diagnostics and improvement suggestions.
+Stage 4 Vector Index
+Store vectors for similarity search.
 
-Instead of treating documentation as files, the system treats documentation as knowledge that can be measured, validated, and optimized.
+Stage 5 Analysis
+Run duplicate detection, gap detection, reasoning checks, clarity suggestions, and link validation.
 
-## Value Proposition
+Stage 6 Diagnostics
+Aggregate issues and compute health score.
 
-Reduce time spent manually reviewing documentation  
-Improve onboarding and developer experience  
-Lower support volume caused by unclear instructions  
-Increase confidence in operational runbooks and procedures  
-Provide reliable knowledge for assistants and automation  
-Create measurable documentation quality metrics  
+Stage 7 Structured Steps
+Extract SOP steps for agent ready execution.
 
-## How It Uses AI Core
+Stage 8 API
+Expose intelligence to dashboards and assistants.
 
-This project directly leverages AI Core capabilities.
+## Under the Hood
 
-Embeddings create semantic representations of documentation chunks, enabling similarity search, clustering, and coverage analysis.
+Preprocessing is deterministic and fast. Only embeddings and reasoning use AI Core. This keeps costs low and behavior predictable.
 
-The vector catalog stores and queries documentation semantically for fast retrieval and comparison.
+Files become text, text becomes chunks, chunks become vectors, vectors enable semantic math, math produces insights.
 
-LLM reasoning validates step order, detects missing prerequisites, flags ambiguity, and suggests clearer rewrites.
+## Integration with AI Core
 
-Structured planning analyzes procedural flows such as tutorials and runbooks.
+Reactors can automatically trigger analysis when documentation changes.
 
-Optional MCP tools can validate commands or examples safely.
+MCP tools can expose structured steps to assistants for safe execution.
 
-Without AI Core, these capabilities would require significant manual effort or brittle rule-based logic.
+Assistants consume validated structured knowledge instead of raw markdown.
 
-## Agent and SOP Readiness
+## Tech Stack Justification
 
-AI Core provides assistants, MCP tools, and agentic execution capabilities. These systems require accurate and structured knowledge to operate safely.
+Python for AI workflows
+FastAPI for lightweight async APIs
+AI Core for embeddings and reasoning
+Docusaurus as documentation source
 
-AI Core Doc Intelligence prepares documentation for agentic use by extracting structured steps from runbooks, validating logical order and prerequisites, removing ambiguity, and exposing clean knowledge through APIs.
+FastAPI is used because it provides minimal overhead, async support for embedding calls, and clean production ready APIs without heavy frameworks.
 
-Assistants and agents consume this verified knowledge instead of raw text, enabling more reliable guidance and execution.
+## Source Code Responsibilities
 
-Doc Intelligence serves as the knowledge layer that makes AI Core automation trustworthy.
+### scripts/analyze_docs.py
+Orchestrates the full pipeline. Entry point for local or CI runs.
 
-## Core Capabilities
+### src/ingestion/loader.py
+Loads markdown files and extracts clean text.
 
-Documentation ingestion and parsing  
-Semantic embeddings for all pages and sections  
-Duplicate and overlapping content detection  
-Conflicting instruction detection  
-Gap and missing topic identification  
-Broken link and reference checks  
-Logical step order validation  
-Prerequisite detection  
-Clarity and readability suggestions  
-Automatic rewrite proposals  
-Documentation health score  
-Diagnostics dashboard  
-Structured step extraction for SOPs and runbooks  
-Optional command validation using MCP  
+### src/ingestion/chunker.py
+Splits documents into overlapping chunks. Pure string logic. No AI.
 
-## Example Use Cases
+### src/ingestion/metadata.py
+Extracts headings and structural metadata.
 
-Identify duplicate or redundant pages  
-Detect missing documentation for important features  
-Flag unclear or ambiguous instructions  
-Highlight steps that are out of order  
-Suggest clearer and simpler rewrites  
-Measure documentation quality over time  
-Provide structured knowledge for assistants  
-Validate operational runbooks before production use  
+### src/embeddings/client.py
+Wrapper around AI Core embedding API.
 
-## Architecture Overview
+### src/embeddings/index.py
+Stores vectors and enables similarity search.
 
-Documentation is ingested from Docusaurus markdown and MDX files and chunked into semantic sections with metadata.
+### src/embeddings/similarity.py
+Cosine similarity and numeric utilities.
 
-Each chunk is embedded using AI Core and stored in a vector index.
+### src/analysis/duplicates.py
+Detects near identical content using vector similarity.
 
-Analysis modules perform similarity checks, reasoning validations, and structural diagnostics.
+### src/analysis/gaps.py
+Identifies missing or weakly covered topics.
 
-Findings are aggregated into a diagnostics engine that produces issues, suggestions, and a health score.
+### src/analysis/reasoning.py
+Uses LLM reasoning to validate logical step order and dependencies.
 
-Results are exposed through backend APIs and a lightweight dashboard or Docusaurus plugin.
+### src/analysis/clarity.py
+Suggests clearer rewrites for ambiguous content.
 
-## Repository Structure
+### src/validators/links.py
+Detects broken links.
 
-```bash
-ai-core-doc-intelligence/
-├─ docs/
-├─ scripts/
-│ ├─ analyze_docs.py
-│ ├─ embed_docs.py
-│ └─ health_report.py
-├─ src/
-│ ├─ ingestion/
-│ ├─ embeddings/
-│ ├─ analysis/
-│ ├─ validators/
-│ ├─ mcp/
-│ ├─ api/
-│ └─ dashboard/
-├─ tests/
-├─ requirements.txt
-├─ package.json
-└─ README.md
+### src/validators/structure.py
+Validates required sections and formatting.
+
+### src/mcp/client.py
+Exposes structured steps as tools for AI Core agents.
+
+### src/mcp/sandbox.py
+Safe execution or dry run environment.
+
+### src/api/server.py
+Initializes FastAPI server.
+
+### src/api/routes.py
+Exposes endpoints such as health, analyze, duplicates, gaps, and steps.
+
+### src/dashboard
+Optional visualization layer.
+
+## Sequence Diagram
+
+```
+User or Reactor
+      |
+      v
+scripts/analyze_docs.py
+      |
+      v
+loader.py -> chunker.py
+      |
+      v
+client.py (AI Core Embeddings)
+      |
+      v
+index.py
+      |
+      v
+analysis modules
+      |
+      v
+diagnostics aggregation
+      |
+      v
+FastAPI routes
+      |
+      +----> Dashboard UI
+      +----> Assistants
+      +----> MCP tools
 ```
 
+## Data Flow Summary
 
-## Quick Start
+Filesystem to Text to Chunks to Embeddings to Vectors to Analysis to Insights to APIs.
 
-Install dependencies
+## Market Impact
 
-`pip install -r requirements.txt`
-
-Run diagnostics
-
-`python scripts/analyze_docs.py ./docs`
-
-Start dashboard
-
-`npm run start`
-
-## Example Output
-
-Documentation Health Score 84 out of 100  
-14 broken links detected  
-6 unclear sections flagged  
-3 duplicate pages identified  
-4 missing topics suggested  
-Rewrite recommendations generated for 8 sections  
-
-## Design Principles
-
-Prefer semantic understanding over keyword matching  
-Automate repetitive documentation checks  
-Keep humans focused on clarity and strategy  
-Enable assistants with structured knowledge instead of raw text  
-Keep integrations simple and modular  
-Ship small, useful improvements first  
-
-## Roadmap
-
-Phase 1 semantic ingestion and health scoring  
-Phase 2 reasoning-based diagnostics and rewrite suggestions  
-Phase 3 structured SOP extraction  
-Phase 4 optional MCP validation  
-Phase 5 continuous monitoring and reporting  
-
-## Who This Is For
-
-Documentation teams  
-Developer experience teams  
-Platform engineering teams  
-Product engineering teams  
-Support and onboarding teams  
+Engineers can lose 20 to 30 percent of time searching for information. For large teams this translates into millions in lost productivity. Improved documentation reduces support load and onboarding friction and delivers measurable ROI.
 
 ## Vision
 
-Turn documentation into an intelligent, self-improving system that reliably powers both humans and AI automation.
-
-
+Turn documentation into an intelligent, continuously validated knowledge system that powers both humans and AI automation reliably.
