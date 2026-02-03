@@ -30,7 +30,7 @@ Stage 1 Ingestion
 Load markdown files, clean text, attach metadata.
 
 Stage 2 Chunking
-Split text into small overlapping segments. This is pure string processing. No LLM or AI is used.
+Split text into small overlapping segments.
 
 Stage 3 Embeddings
 Send chunks to AI Core embeddings API to create semantic vectors.
